@@ -190,10 +190,10 @@ class FinalProject(Node):
                 if max(self.beliefs)>0.5:
                     if (self.beliefs.index(max(self.beliefs)) + 2) in self.targets: 
                         
+                        self.get_logger().info("OFFICE STOP YAYYYYYYYYYYYYYYY:")
+
                         # FOR DELIVERABLE 4, UNCOMMENT THIS
                         # self.turn() 
-
-                        self.get_logger().info("OFFICE STOP YAYYYYYYYYYYYYYYY:")
 
             # implement the mode based prediction / one final decision on the colour per single piece of paper
             
