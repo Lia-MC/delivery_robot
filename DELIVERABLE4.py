@@ -13,7 +13,7 @@ class FinalProject(Node):
         super().__init__('Final_Project')
         self.get_logger().info('Final Project node has been initialized.')
 
-        # --- LINE FOLLOWING PARAMETERS ---
+        # LINE FOLLOWING PARAMETERS
         
         # might need to tune these values 
         # dead band
@@ -38,7 +38,7 @@ class FinalProject(Node):
 
         self.cmd_pub = self.create_publisher(TwistStamped, "cmd_vel", 10)
 
-        # --- LOCALIZATION ---
+        # LOCALIZATION 
 
         self.state_model = [[0.85, 0.05, 0.05], # row 1 = X - chi
                [0.1, 0.9, 0.1], 
@@ -51,7 +51,7 @@ class FinalProject(Node):
                             [0.05, 0.05, 0.15, 0.6], 
                             [0.1, 0.1, 0.1, 0.1]]
 
-        # --- OFFICES ---
+        # OFFICES
         self.targets = [5, 8, 10] # will be given
         self.targetcount = 0
 
@@ -66,7 +66,7 @@ class FinalProject(Node):
 
         self.beliefs = self.initialize_belief()
 
-        # --- SUBSCRIBERS ---
+        # SUBSCRIBERS
 
         # line_idx for line-following
         self.color_sub = self.create_subscription(
@@ -80,11 +80,10 @@ class FinalProject(Node):
         # latest RGB reading (None until first message)
         self.mean_rgb = [0.0, 0.0, 0.0]
 
-        # --- MOVEMENT ---
+        # MOVEMENT 
         self.state_elapsed = 0
         self.period = 1.0 / 10
         self.L = []
-        #self.done = 0
 
         # turning at offices
         # turn 90
@@ -94,11 +93,11 @@ class FinalProject(Node):
         self.angular_duration = 100 / (math.degrees(self.turn_speed))
         self.ang_elapsed = 0
 
-        # --- DEBUGGING ---
+        # DEBUGGING
         self.allstates = ["white"]
 
     def colors(self, rgb):
-        """Convert mean RGB to a color name and check colours"""
+        # Convert mean RGB to a color name and check colours
         r, g, b = rgb
 
         mag = float(r + g + b)  # see if normalizing yields better results
@@ -166,24 +165,8 @@ class FinalProject(Node):
         else: 
             self.get_logger().info("white 2")
             return "white"
-
-        # if r > 140 and g > 135  and b > 130: 
-        #     self.get_logger().info("white2")
-        #     return "white2"
-        # elif r > 245:
-        #     self.get_logger().info("orange")
-        #     return "orange"
-        # elif r > 185 and r < 200 and g > 185 and g < 200 and b > 185 and b < 200 :
-        #     self.get_logger().info("blue")
-        #     return "blue"
-        # elif r > 195 and r < 210 and g > 185 and g < 200 and b > 115 and b < 155:
-        #     self.get_logger().info("green")
-        #     return "green"
-        # elif r > 220 and r < 240 and g > 180 and g < 200 and b > 75 and b < 105:
-        #     self.get_logger().info("yellow")
-        #     return "yellow"
-
-    # --- CALLBACKS ---
+            
+    # CALLBACKS
 
     def rgb_callback(self, msg):
         """Callback to store the latest mean RGB"""
@@ -205,8 +188,6 @@ class FinalProject(Node):
 
         self.get_logger().info("listttttttttttttttttttttttttttt")
         self.get_logger().info(str(self.zk_list))
-        # self.get_logger().info("should be orange")
-        # self.get_logger().info(str(self.zk_list[self.counter]))
 
         self.get_logger().info("MCCCCCCCCCCCCCCCCCCCCC")
         self.get_logger().info(str(mc))
@@ -220,13 +201,6 @@ class FinalProject(Node):
         self.get_logger().info("\n\nmc (in camera_callback):")
         self.get_logger().info(mc)
         self.get_logger().info(str(self.counter))
-
-        # when colour changes to white or white changes to colour:
-        #     forward for 1 sec 
-        #     stop for 2 secs to get 40 sensing measureself.integral = self.integral + errorments
-        #     get belief calculation 
-        #     go straight until colour changes
-
 
         # WHAT TO DO WITH THE COLOUR
         if self.doturn == 1:
@@ -246,11 +220,9 @@ class FinalProject(Node):
                 self.doturn = 1
         elif mc != self.zk and self.allstates[len(self.allstates)-1] == "white":
         # different colour than white but saw white just before, verify colour
-            # self.straight(u, 1.0)
             self.zk = self.straightstop(0.05, 1.0)
 
             # do not update state while still going straight or stopping
-            # ADDIGN THIS IF SCREWED SOMETHING UP
             if self.zk != "...":
                 self.allstates.append(self.zk)
                 self.get_logger().info("CHANGE IN COLOUR -------------------------")
@@ -263,16 +235,12 @@ class FinalProject(Node):
                         if (self.beliefs.index(max(self.beliefs)) + 1) == self.targets[self.targetcount]: 
                             self.get_logger().info("OFFICE STOP YAYYYYYYYYYYYYYYY:")
 
-                            # FOR DELIVERABLE 4, UNCOMMENT THIS
                             self.dotheturn = 1 
                             self.targetcount += 1
                             if self.targetcount == 2:
                                 self.targetcount = 0
+
                 
-                    # move to next part
-                    #self.straight(0.05, )
-                # else:
-                #     self.follow_the_line()
                 elif self.zk == 'white':
                     self.get_logger().info("colour back to white????????? When would this happen?????")
                     # forget the last colour once back on white to avoid issues with the double orange situation
@@ -282,8 +250,7 @@ class FinalProject(Node):
                     self.follow_the_line(error)
 
                 mc = self.zk
-        # elif mc == "white":
-        #     self.follow_the_line(error)
+
         else:
         # same colour as prev, go until it hits white
             self.straight(0.05)
@@ -293,61 +260,6 @@ class FinalProject(Node):
         self.get_logger().info("zk: " + str(self.zk))
         self.get_logger().info("current beliefs:" + str([round(b, 3) for b in self.beliefs]))
 
-
-        # # we are not on white
-        # if mc != "white":
-        #     u = 0.05
-        #     # UNCOMMENT FOR DELIVERABLE 3
-            
-        #     #if statistics.mode(self.zk_list)
-        #     if self.zk != mc:
-            
-        #         # self.k += 1
-        #         self.zk = mc
-        #         #self.straight_color(u)
-        #         #if self.z2k == 'white':
-        #         #    self.follow_the_line(error)
-                
-        #         self.beliefs = self.belief_update(self.correction(self.prediction(self.beliefs, self.U), self.zk))
-
-        #         self.get_logger().info("beliefs after update (for offices 2-12): " + str([round(b, 3) for b in self.beliefs]))
-
-        #         if max(self.beliefs)>0.5:
-        #             if (self.beliefs.index(max(self.beliefs)) + 2) in self.targets: 
-                        
-        #                 self.get_logger().info("OFFICE STOP YAYYYYYYYYYYYYYYY:")
-
-        #                 # FOR DELIVERABLE 4, UNCOMMENT THIS
-        #                 # self.turn() 
-
-        #     # implement the mode based prediction / one final decision on the colour per single piece of paper
-            
-        #     self.straight(u)
-
-        #     self.get_logger().info("\nCOLOUR:")
-        #     self.get_logger().info(mc)
-        #     # self.get_logger().info("colour idx:")
-        #     # self.get_logger().info(str(self.mean_rgb))
-        #     self.get_logger().info("beliefs:")
-        #     self.get_logger().info(str(self.zk))
-        #     # maximumbelief = self.beliefs[0]
-        #     # i = 0CCCCCCCCCC
-        #     # while i < 11:
-        #     #     if maximumbelief == max(self.beliefs[i]):
-        #     #         i+=1
-        #     # maxcolour = i
-        #     # self.get_logger().info("maxcolour")
-        #     # self.get_logger().info(maxcolour)
-
-        #     self.get_logger().info("\n\n")
-        #     self.get_logger().info(str(max(self.beliefs)))
-        #     self.get_logger().info(str(self.beliefs.index(max(self.beliefs))+2))
-        #     self.get_logger().info("\n\n")
-
-        
-        # beliefs
-        # self.get_logger().info(str(self.beliefs))
-
     # Straight
     def straight(self, u):#, time):
         twist_stamped = TwistStamped()
@@ -355,27 +267,15 @@ class FinalProject(Node):
         twist_stamped.twist.linear.x = u
         self.cmd_pub.publish(twist_stamped)
 
-        # if we want to implement time
-        # state_elapsed = 0.0
-        # if state_elapsed < time:
-        #     twist_stamped.twist.angular.z = 0.0
-        #     twist_stamped.twist.linear.x = u
-        #     twist_stamped.header.stamp = self.get_clock().now().to_msg()
-        #     state_elapsed += 1.0 / 10.0
-        #     self.cmd_pub.publish(twist_stamped)
-
-
     # Stop
     def straightstop(self, u, time):
         twist_stamped = TwistStamped()
-        #state_elapsed = 0.0
         if self.state_elapsed < time:
             self.get_logger().info("going straight")
             twist_stamped.twist.angular.z = 0.0
             twist_stamped.twist.linear.x = u
             twist_stamped.header.stamp = self.get_clock().now().to_msg()
             self.cmd_pub.publish(twist_stamped)
-        #state_elapsed = 0.0
         elif self.state_elapsed < 4 * time:
             self.get_logger().info("stopped:")
             self.get_logger().info(str(self.state_elapsed/(4*time)))
@@ -393,38 +293,20 @@ class FinalProject(Node):
 
         # gets here when it is still going straight OR stopping
         self.state_elapsed += 1.0 / 10.0
+        
         # MAKE IT SO DOES NOT KEEP STOPPING ON WHITE
         return "..."
-        # else:
-        #     self.get_logger().info("mode")
-        #     self.zc=statistics.mode(self.L)
-        #     if self.zc != 'white':
-        #         self.beliefs = self.belief_update(self.correction(self.prediction(self.beliefs, self.U), self.zk))
-        #         self.get_logger().info("beliefs after update (for offices 2-12): " + str([round(b, 3) for b in self.beliefs]))
-        #         if max(self.beliefs)>0.5:
-        #             if (self.beliefs.index(max(self.beliefs)) + 2) in self.targets: 
-        #                 self.get_logger().info("OFFICE STOP YAYYYYYYYYYYYYYYY:")
-
-        #                 # FOR DELIVERABLE 4, UNCOMMENT THIS
-        #                 # self.turn() 
-        #     else:
-        #         self.follow_the_line()
-
-
 
 
     # Straight + color
     def straight_color(self, u):
         counter = 0
         twist_stamped = TwistStamped()
-        #start_time = self.state_elapsed
-        #while self.state_elapsed - start_time < 3.0:
         while counter < 1000:
             twist_stamped.twist.angular.z = 0.0
             twist_stamped.twist.linear.x = u
             self.cmd_pub.publish(twist_stamped)
             counter += 1
-        # self.checkpoint += 1
         self.z2k = self.colors(self.mean_rgb)
  
       
@@ -448,20 +330,13 @@ class FinalProject(Node):
             self.ang_elapsed = 0
             self.doturn = 0
             self.dotheturn = 0
- 
-        # BRING BACK WHEN FIRST LOOP WORKS
-        # while self.ang_elapsed < self.forward_duration + self.angular_duration:  # "turn"
-        #     twist_stamped.twist.linear.x = 0.0
-        #     twist_stamped.twist.angular.z = - self.angular_speed
-        #     self.cmd_pub.publish(twist_stamped)
-        #     self.state_elapsed += self.period
+
         self.get_logger().info("AHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH TURNINGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG")
 
-    # --- LINE FOLLOWING ---
+    # LINE FOLLOWING
 
     def follow_the_line(self, error): 
         twist_stamped = TwistStamped()
-        # timestamp for the stamped message
         twist_stamped.header.stamp = self.get_clock().now().to_msg()
 
         # # integral
@@ -479,18 +354,15 @@ class FinalProject(Node):
         self.get_logger().info(str(error))
         self.get_logger().info(str(correction))
 
-
         # correction
         if error > self.dead_band/2: # landmark left of robot
             self.angular_speed = correction
-            #self.linear_speed = 0.01
             twist_stamped.twist.angular.z = self.angular_speed
             twist_stamped.twist.linear.x = self.linear_speed
             self.get_logger().info("case 1, landmark on left")
 
         elif error < -self.dead_band/2: # landmark right of robot
             self.angular_speed = correction
-            #self.linear_speed = 0.01
             twist_stamped.twist.angular.z = self.angular_speed
             twist_stamped.twist.linear.x = self.linear_speed
             self.get_logger().info("case 2, landmark on right")
@@ -501,24 +373,10 @@ class FinalProject(Node):
             twist_stamped.twist.angular.z = self.angular_speed
             twist_stamped.twist.linear.x = self.linear_speed
             self.get_logger().info("case 3")
-
-        # drive
         
         self.cmd_pub.publish(twist_stamped)
 
-    # --- LOCALIZATION ---
-
-    # this one might be unecessary, a simple check directly in camera_callback might be enough
-    # def should_localize(self):
-    #     """Return True if a bayesian localization step is needed."""
-    #     if self.mean_rgb is None:
-    #         return False
-    #     # TODO: e.g. check if the RGB matches a colour marker
-    #     return False
-
-
-    # --- BAYESIAN LOCALIZATION ---
-
+    # BAYESIAN LOCALIZATION
     
     def initialize_belief(self):
         belief = [1/11, 1/11, 1/11, 1/11, 1/11, 1/11, 1/11, 1/11, 1/11, 1/11, 1/11]
@@ -538,17 +396,13 @@ class FinalProject(Node):
     def correction(self, belief_pred, z):
         belief_corr = [0] * len(belief_pred)
         for i in range(len(belief_corr)):
-            if i == 2 or i == 6 or i == 10:
-                #yellow
+            if i == 2 or i == 6 or i == 10: #yellow
                 a  = 2 
-            elif i == 3 or i== 4 :
-                #green
+            elif i == 3 or i== 4 : #green
                 a = 1
-            elif i == 0 or i == 1 or i == 8:
-                #blue
+            elif i == 0 or i == 1 or i == 8: #blue
                 a = 0
-            elif i == 5 or i == 7 or i == 9: 
-                #orange
+            elif i == 5 or i == 7 or i == 9: #orange
                 a = 3
             if z == "blue":
                 belief_corr[i] = self.measurement_model[0][a] * belief_pred[i]
