@@ -15,7 +15,6 @@ class FinalProject(Node):
 
         # LINE FOLLOWING PARAMETERS
         
-        # might need to tune these values 
         # dead band
         self.dead_band = 7 # pixels
         # p
@@ -29,7 +28,7 @@ class FinalProject(Node):
         self.lasterror = 0.0
 
         # target line index (pixels)
-        self.desired = 320 # measured 330
+        self.desired = 320 
         # initial speeds
         self.linear_speed = 0.005
         self.angular_speed = 0.01
@@ -100,7 +99,7 @@ class FinalProject(Node):
         # Convert mean RGB to a color name and check colours
         r, g, b = rgb
 
-        mag = float(r + g + b)  # see if normalizing yields better results
+        mag = float(r + g + b)  
         norm_r = 0
         norm_g = 0
         norm_b = 0
@@ -110,56 +109,26 @@ class FinalProject(Node):
             norm_b = b / mag
         
         self.get_logger().info("\n\nNORMS (in colors): ")
-        # self.get_logger().info(str(norm_r))
-        # self.get_logger().info(str(norm_g))
-        # self.get_logger().info(str(norm_b))
         
         self.get_logger().info("COLOUR (in colors):")
         self.get_logger().info("red: " + str(r))
         self.get_logger().info("green: " + str(g))
         self.get_logger().info("blue: " + str(b))
 
-        ## elif r > 160 and norm_b < 0.2:
-        # if norm_r > 0.4 and norm_b < 0.2:
-
         if r > 230 and g > 115 and b < 110:
-        # close to the limit for blue and green 
-            # elif norm_r > 0.4 and norm_b < 0.2:
-            # was b > 85
-            # r is really large
             self.get_logger().info("orange")
             return "orange"
-        #elif r < 155 or g < 145 or b < 145: #abs(norm_g - norm_b) < 0.01:
-        elif g > 170 and r < g and b < g and abs(norm_r - norm_b) < 0.035: #and abs(norm_b - norm_g) > 0.015:
-        # was r > b maybe change to norm r - norm b < 0.02
-        # potentially also check b < g
-        # elif abs(norm_r - norm_g) < 0.02 or abs(norm_r - norm_b) < 0.02 and b < 190:
-        # elif abs(norm_r - norm_g) < 0.02 or abs(norm_r - norm_b) < 0.02:
-            # r and b even, g higher
+        elif g > 170 and r < g and b < g and abs(norm_r - norm_b) < 0.035: 
             self.get_logger().info("green")
             return "green"
-        #elif b > r and b > g: #and abs(norm_r-norm_g) < 0.015: #g > r and g > b:
-        elif b > 170 and r > 190 and g < 170: #r > b and b > g and b > 170: #g > 160 and abs(norm_r - norm_g) < 0.015 and abs(norm_b - norm_g) < 0.015:
+        elif b > 170 and r > 190 and g < 170: 
             # IS PURPLE
-            # 217 156 and 198 AND 210 146 187
-            # all kind of even
-            # r kind of lower
             self.get_logger().info("blue")
             return "blue"
         elif r < 165 and g < 155 and b < 155:
-        # close to the limit at blue
-        # close to the limit for red
-        # was 165 155 155
-            # g and b even, r higher
             self.get_logger().info("white")
             return "white"
         elif r > g and g > b:
-        # back to yellow
-        # potentially check if red is big enough when checking yellow
-        # red and green are kind of close sometimes
-        # elif r > 180 and 180 < b: # norm_r > 0.33 and norm_g > 0.33 and norm_b > 0.32 
-        # elif norm_r > 0.33 and norm_g > 0.33 and norm_b > 0.32:
-            # r stil kind of large
             self.get_logger().info("yellow")
             return "yellow"
         else: 
